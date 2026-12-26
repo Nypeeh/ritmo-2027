@@ -1,5 +1,5 @@
 // Red primero (para recibir mejoras) y copia guardada cuando no hay internet.
-const C = 'ritmo-v1';
+const C = 'ritmo-v2';
 const BASE = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest', 'fonts/YoungSerif.woff2', 'fonts/Figtree.woff2', 'iconos/icono.svg', 'iconos/icono-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys()

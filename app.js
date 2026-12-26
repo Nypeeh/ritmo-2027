@@ -12,6 +12,7 @@ const MONEDAS = { MXN: 'Peso mexicano', COP: 'Peso colombiano', ARS: 'Peso argen
 const AREAS = { salud: ['Salud', 1, 'hoja'], trabajo: ['Trabajo y estudios', 2, 'libro'], finanzas: ['Finanzas', 3, 'moneda'], casa: ['Casa y personal', 4, 'casa'] };
 const IDEAS = ['Tomar agua', 'Caminar 20 min', 'Leer 10 páginas', 'Dormir a tiempo', 'Tender la cama', 'Estudiar', 'Cocinar en casa', 'Estirar', 'Sin pantallas al dormir', 'Anotar mis gastos'];
 const ESTILOS = { crema: 'Crema Café', salvia: 'Salvia y Oliva', terracota: 'Terracota', lino: 'Lino Minimal', rosa: 'Rosa Palo', noche: 'Noche Espresso' };
+const TEMAS = { cafe: '#F8F4EE', salvia: '#F3F5EC', terracota: '#FBF3EC', lino: '#FAF9F6', rosa: '#FCF5F3', noche: '#1E1815' };
 
 /* ---------- utilidades ---------- */
 const $ = (s, r = document) => r.querySelector(s);
@@ -57,9 +58,20 @@ const I = {
 };
 const ico = n => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]}</svg>`;
 
+// Moneda sugerida según el dispositivo: primero la zona horaria, luego el idioma. Siempre se puede cambiar.
+const monedaLocal = () => {
+  const P = { MX: 'MXN', CO: 'COP', AR: 'ARS', CL: 'CLP', PE: 'PEN', US: 'USD', EC: 'USD', SV: 'USD', PA: 'USD', PR: 'USD', ES: 'EUR', UY: 'UYU', PY: 'PYG', BO: 'BOB', GT: 'GTQ', HN: 'HNL', NI: 'NIO', CR: 'CRC', DO: 'DOP', VE: 'VES' };
+  const Z = { Costa_Rica: 'CR', Bogota: 'CO', Lima: 'PE', Santiago: 'CL', Punta_Arenas: 'CL', Guayaquil: 'EC', El_Salvador: 'SV', Panama: 'PA', Puerto_Rico: 'PR', Montevideo: 'UY', Asuncion: 'PY', La_Paz: 'BO', Guatemala: 'GT', Tegucigalpa: 'HN', Managua: 'NI', Santo_Domingo: 'DO', Caracas: 'VE', Mexico_City: 'MX', Monterrey: 'MX', Merida: 'MX', Cancun: 'MX', Tijuana: 'MX', Hermosillo: 'MX', Mazatlan: 'MX', Chihuahua: 'MX', Ciudad_Juarez: 'MX', Matamoros: 'MX', Bahia_Banderas: 'MX', Madrid: 'ES', Canary: 'ES' };
+  try {
+    const z = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+    const pais = Z[z.split('/').pop()] || (/Argentina|Buenos_Aires/.test(z) ? 'AR' : (navigator.language.match(/-([A-Z]{2})$/) || [])[1]);
+    return P[pais] || 'USD';
+  } catch { return 'USD'; }
+};
+
 /* ---------- estado ---------- */
 const CATS = ['Comida', 'Vivienda', 'Servicios', 'Transporte', 'Salud', 'Personal', 'Ocio', 'Ahorro'];
-const vacio = () => ({ app: 'ritmo2027', v: 1, name: '', currency: 'MXN', weekStart: 1, h0: 6, h1: 22, theme: 'cafe', onboarded: false, created: hoy(), lastBackup: '', days: {}, weeks: {}, habits: [], marks: {}, goals: [], cats: CATS.map((n, i) => ({ id: 'c' + i, n })), months: {} });
+const vacio = () => ({ app: 'ritmo2027', v: 1, name: '', currency: monedaLocal(), weekStart: 1, h0: 6, h1: 22, theme: 'cafe', onboarded: false, created: hoy(), lastBackup: '', days: {}, weeks: {}, habits: [], marks: {}, goals: [], cats: CATS.map((n, i) => ({ id: 'c' + i, n })), months: {} });
 const txt = (x, n = 300) => (typeof x === 'string' ? x.slice(0, n) : '');
 const obj = x => (x && typeof x === 'object' && !Array.isArray(x) ? x : {});
 const arr = x => (Array.isArray(x) ? x : []);
@@ -74,7 +86,7 @@ function limpiar(r) {
   if (MONEDAS[r.currency]) s.currency = r.currency;
   s.weekStart = r.weekStart === 0 ? 0 : 1;
   s.h0 = entero(r.h0, 0, 12, 6); s.h1 = entero(r.h1, 13, 23, 22);
-  if (['cafe', 'salvia', 'noche'].includes(r.theme)) s.theme = r.theme;
+  if (Object.hasOwn(TEMAS, r.theme)) s.theme = r.theme;
   s.onboarded = !!r.onboarded;
   if (DRE.test(r.created)) s.created = r.created;
   if (DRE.test(r.lastBackup)) s.lastBackup = r.lastBackup;
@@ -242,7 +254,7 @@ ${S.habits.length ? `<div class="resumen"><b class="serif num">${pc}%</b><span c
   },
 
   ajustes() {
-    const T = [['cafe', 'Papel Crema', '#F8F4EE', '#3B2A22', '#B86B43', '#5D7052'], ['salvia', 'Salvia y Oliva', '#E3E9D9', '#2C3727', '#5D7052', '#96692F'], ['noche', 'Modo Oscuro', '#1E1815', '#F3E9DC', '#DB9563', '#A3B792']];
+    const T = [['cafe', 'Papel Crema', '#F8F4EE', '#3B2A22', '#B86B43', '#5D7052'], ['salvia', 'Salvia y Oliva', '#E3E9D9', '#2C3727', '#5D7052', '#96692F'], ['terracota', 'Terracota', '#F5DFD0', '#43241A', '#A8502F', '#5F6B45'], ['lino', 'Lino Minimal', '#EFEDE7', '#262523', '#33312E', '#75644D'], ['rosa', 'Rosa Palo', '#F6E3E0', '#4A2B33', '#A8566A', '#69663F'], ['noche', 'Modo Oscuro', '#1E1815', '#F3E9DC', '#DB9563', '#A3B792']];
     const hs = (a, b, v) => { let r = ''; for (let i = a; i <= b; i++) r += `<option value="${i}" ${i === v ? 'selected' : ''}>${p2(i)}:00</option>`; return r; };
     return `<div class="cab"><h1>Ajustes</h1></div><div class="aj dosc">
 <section style="grid-column:1/-1"><h2 style="margin-bottom:12px">Tema</h2><div class="temas">${T.map(([k, n, a, b, c, d]) => `<button data-a="tema" data-k="${k}" aria-pressed="${S.theme === k}"><i style="background:${a};--t:${b};--k:${c};--g:${d}"></i>${n}</button>`).join('')}</div></section>
@@ -261,7 +273,7 @@ const opMon = () => Object.entries(MONEDAS).map(([k, n]) => `<option value="${k}
 
 function tema() {
   document.documentElement.dataset.tema = S.theme;
-  $('meta[name=theme-color]').content = { cafe: '#F8F4EE', salvia: '#F3F5EC', noche: '#1E1815' }[S.theme];
+  $('meta[name=theme-color]').content = TEMAS[S.theme];
 }
 function pintar(nueva) {
   const y = scrollY;
